@@ -1,0 +1,12 @@
+# Copy this file to application-local.yml and fill in your local credentials.
+spring:
+  datasource:
+    username: root
+    password: your-mysql-password
+  neo4j:
+    authentication:
+      username: neo4j
+      password: your-neo4j-password
+
+jwt:
+  secret: change-me-to-a-long-random-secret

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medicinesystem.health.mapper.UserHealthProfileMapper">
+    <resultMap id="UserHealthProfileMap" type="com.medicinesystem.health.UserHealthProfile">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="symptoms_history" property="symptomsHistory"/>
+        <result column="syndromes_history" property="syndromesHistory"/>
+        <result column="recommended_articles" property="recommendedArticles"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="last_visit_at" property="lastVisitAt"/>
+        <result column="role" property="role"/>
+        <result column="password" property="password"/>
+    </resultMap>
+
+    <select id="selectByUserId" resultMap="UserHealthProfileMap">
+        SELECT * FROM user_health_profile WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectAll" resultMap="UserHealthProfileMap">
+        SELECT * FROM user_health_profile ORDER BY last_visit_at DESC LIMIT #{limit}
+    </select>
+
+    <select id="selectByRole" resultMap="UserHealthProfileMap">
+        SELECT * FROM user_health_profile WHERE role = #{role} ORDER BY last_visit_at DESC LIMIT #{limit}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_health_profile (user_id, user_name, symptoms_history, syndromes_history, recommended_articles, role, password)
+        VALUES (#{userId}, #{userName}, #{symptomsHistory}, #{syndromesHistory}, #{recommendedArticles}, #{role}, #{password})
+    </insert>
+
+    <update id="update">
+        UPDATE user_health_profile
+        SET user_name = #{userName},
+            symptoms_history = #{symptomsHistory},
+            syndromes_history = #{syndromesHistory},
+            recommended_articles = #{recommendedArticles},
+            updated_at = NOW(),
+            last_visit_at = NOW(),
+            role = #{role},
+            password = #{password}
+        WHERE user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM user_health_profile WHERE id = #{id}
+    </delete>
+</mapper>

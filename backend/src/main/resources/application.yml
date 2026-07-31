@@ -1,0 +1,113 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  tomcat:
+    threads:
+      max: 200            # 最大工作线程数，支撑 100+ 并发请求
+      min-spare: 20       # 最小空闲线程，减少冷启动延迟
+    max-connections: 10000  # 最大连接数（含等待队列）
+    accept-count: 200     # 等待队列长度，超出后拒绝连接
+    connection-timeout: 20000
+
+spring:
+  profiles:
+    default: local
+  application:
+    name: medicine-backend
+  datasource:
+    url: jdbc:mysql://localhost:3306/medicine_system?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&serverTimezone=UTC
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 30       # 最大连接数，支撑并发 DB 操作
+      minimum-idle: 10            # 最小空闲连接，避免突发流量时等待建连
+      connection-timeout: 30000   # 等待连接超时 (ms)
+      idle-timeout: 600000        # 空闲连接最大存活时间 10min
+      max-lifetime: 1800000       # 连接最大生命周期 30min
+      leak-detection-threshold: 10000  # 连接泄漏检测 10s
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      lettuce:
+        pool:
+          max-active: 20         # 最大活跃连接数
+          max-idle: 10           # 最大空闲连接数
+          min-idle: 5            # 最小空闲连接数
+          max-wait: 3000ms       # 等待连接最大时间
+
+  neo4j:
+    uri: bolt://localhost:7687
+    authentication:
+      username: ${NEO4J_USERNAME:neo4j}
+      password: ${NEO4J_PASSWORD:}
+
+  task:
+    execution:
+      pool:
+        core-size: 10           # 核心线程数
+        max-size: 20            # 最大线程数
+        queue-capacity: 200     # 任务队列容量
+        keep-alive: 60s         # 空闲线程存活时间
+      thread-name-prefix: med-task-
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+jwt:
+  secret: ${JWT_SECRET:}
+  expirationSeconds: ${JWT_EXPIRATION_SECONDS:7200}
+
+app:
+  graph:
+    quadruplesFile: ${GRAPH_QUADRUPLES_FILE:../data/graph/quadruples.csv}
+    dialogsFile: ${GRAPH_DIALOGS_FILE:../data/graph/anonymous_dialogs.jsonl}
+    schemaFile: classpath:neo4j/graph-schema.yml
+  cache:
+    neo4jTtlSeconds: ${GRAPH_CACHE_TTL_SECONDS:300}
+  ai:
+    pythonExecutable: ${AI_PYTHON:python}
+    workDir: ${AI_WORKDIR:../ai}
+    serviceBaseUrl: ${AI_SERVICE_BASE_URL:http://localhost:8000}
+    nerInferScript: ${AI_NER_INFER_SCRIPT:infer_ner_bert_crf.py}
+    nerModelDir: ${AI_NER_MODEL_DIR:../ai/artifacts/ner_lora}
+    t5InferScript: ${AI_T5_INFER_SCRIPT:infer_t5_rag.py}
+    t5ModelDir: ${AI_T5_MODEL_DIR:../ai/artifacts/t5_rag_lora}
+    recInferScript: ${AI_REC_INFER_SCRIPT:infer_recommendation.py}
+    recModelDir: ${AI_REC_MODEL_DIR:../ai/artifacts/recommendation}
+    syndromeInferScript: ${AI_SYNDROME_INFER_SCRIPT:infer_syndrome.py}
+    syndromeModelDir: ${AI_SYNDROME_MODEL_DIR:../ai/artifacts/syndrome_classifier}
+    ocrInferScript: ${AI_OCR_INFER_SCRIPT:infer_ocr_prescription.py}
+
+  payment:
+    gatewayBaseUrl: ${PAYMENT_GATEWAY_BASE_URL:}
+  wechat-pay:
+    enabled: ${WECHAT_PAY_ENABLED:false}
+    appId: ${WECHAT_APP_ID:}
+    mchId: ${WECHAT_MCH_ID:}
+    apiKey: ${WECHAT_API_KEY:}
+    mchSerialNo: ${WECHAT_MCH_SERIAL_NO:}
+    privateKeyPath: ${WECHAT_PRIVATE_KEY_PATH:}
+    notifyUrl: ${WECHAT_NOTIFY_URL:http://localhost:8080/api/pay/notify}
+
+logging:
+  level:
+    root: INFO
+  file:
+    name: ../backend-debug.log
+

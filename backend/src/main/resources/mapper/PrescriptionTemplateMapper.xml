@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medicinesystem.prescription.mapper.PrescriptionTemplateMapper">
+
+    <resultMap id="Map" type="com.medicinesystem.prescription.entity.PrescriptionTemplate">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="indications" property="indications"/>
+        <result column="herbs" property="herbs"/>
+        <result column="usage_guide" property="usageGuide"/>
+        <result column="contraindications" property="contraindications"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO prescription_template (name, description, indications, herbs, usage_guide, contraindications, status)
+        VALUES (#{name}, #{description}, #{indications}, #{herbs}, #{usageGuide}, #{contraindications}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE prescription_template
+        SET name = #{name}, description = #{description}, indications = #{indications},
+            herbs = #{herbs}, usage_guide = #{usageGuide}, contraindications = #{contraindications},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM prescription_template WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" resultMap="Map">
+        SELECT * FROM prescription_template WHERE id = #{id}
+    </select>
+
+    <select id="selectPublished" resultMap="Map">
+        SELECT * FROM prescription_template WHERE status = 'PUBLISHED' ORDER BY id DESC LIMIT #{limit}
+    </select>
+
+    <select id="selectAll" resultMap="Map">
+        SELECT * FROM prescription_template ORDER BY id DESC LIMIT #{limit}
+    </select>
+
+</mapper>

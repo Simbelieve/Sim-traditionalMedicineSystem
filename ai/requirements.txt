@@ -1,0 +1,13 @@
+torch
+transformers
+datasets
+accelerate
+peft
+seqeval
+PyYAML
+safetensors
+pytorch-crf==0.7.2
+numpy
+scikit-learn
+paddlepaddle>=2.6.0
+paddleocr>=2.8.0

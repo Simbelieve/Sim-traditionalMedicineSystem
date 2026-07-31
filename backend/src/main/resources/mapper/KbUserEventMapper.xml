@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medicinesystem.recommend.mapper.KbUserEventMapper">
+
+    <resultMap id="KbUserEventMap" type="com.medicinesystem.recommend.entity.KbUserEvent">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="article_id" property="articleId"/>
+        <result column="event_type" property="eventType"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO kb_user_event (user_id, article_id, event_type)
+        VALUES (#{userId}, #{articleId}, #{eventType})
+    </insert>
+
+    <select id="listRecentByUser" resultMap="KbUserEventMap">
+        SELECT * FROM kb_user_event
+        WHERE user_id = #{userId}
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

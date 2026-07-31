@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medicinesystem.medical.mapper.DiagnosisRequestMapper">
+
+    <resultMap id="DiagnosisRequestMap" type="com.medicinesystem.medical.entity.DiagnosisRequest">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="session_id" property="sessionId"/>
+        <result column="ai_payload_json" property="aiPayloadJson"/>
+        <result column="status" property="status"/>
+        <result column="doctor_user_id" property="doctorUserId"/>
+        <result column="doctor_signature" property="doctorSignature"/>
+        <result column="doctor_comment" property="doctorComment"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO diagnosis_request (user_id, session_id, ai_payload_json, status)
+        VALUES (#{userId}, #{sessionId}, #{aiPayloadJson}, #{status})
+    </insert>
+
+    <update id="updateStatusAndDoctor">
+        UPDATE diagnosis_request
+        SET status = #{status},
+            doctor_user_id = #{doctorUserId},
+            doctor_signature = #{doctorSignature},
+            doctor_comment = #{doctorComment}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" resultMap="DiagnosisRequestMap">
+        SELECT * FROM diagnosis_request WHERE id = #{id}
+    </select>
+
+    <select id="listByStatus" resultMap="DiagnosisRequestMap">
+        SELECT * FROM diagnosis_request
+        WHERE status = #{status}
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="listByUserId" resultMap="DiagnosisRequestMap">
+        SELECT * FROM diagnosis_request
+        WHERE user_id = #{userId}
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="listAll" resultMap="DiagnosisRequestMap">
+        SELECT * FROM diagnosis_request
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

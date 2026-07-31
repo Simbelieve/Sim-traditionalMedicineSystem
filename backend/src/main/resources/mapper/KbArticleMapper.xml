@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medicinesystem.kb.mapper.KbArticleMapper">
+
+    <resultMap id="KbArticleMap" type="com.medicinesystem.kb.entity.KbArticle">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="tags" property="tags"/>
+        <result column="status" property="status"/>
+        <result column="bert_vector_json" property="bertVectorJson"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO kb_article (title, content, tags, status, bert_vector_json)
+        VALUES (#{title}, #{content}, #{tags}, #{status}, #{bertVectorJson})
+    </insert>
+
+    <update id="update">
+        UPDATE kb_article
+        SET title = #{title},
+            content = #{content},
+            tags = #{tags},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM kb_article WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" resultMap="KbArticleMap">
+        SELECT * FROM kb_article WHERE id = #{id}
+    </select>
+
+    <select id="selectPublished" resultMap="KbArticleMap">
+        SELECT * FROM kb_article
+        WHERE status = 'PUBLISHED'
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectPublishedWithVector" resultMap="KbArticleMap">
+        SELECT * FROM kb_article
+        WHERE status = 'PUBLISHED' AND bert_vector_json IS NOT NULL AND bert_vector_json != ''
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+
+    <update id="updateVector">
+        UPDATE kb_article
+        SET bert_vector_json = #{bertVectorJson}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectAll" resultMap="KbArticleMap">
+        SELECT * FROM kb_article
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>
